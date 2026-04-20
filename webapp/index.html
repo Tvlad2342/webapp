@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ZAM Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="user-info">
+                <span class="user-emoji" id="userEmoji">👤</span>
+                <span class="user-name" id="userName">Загрузка...</span>
+            </div>
+            <div class="stars-badge" id="starsBadge">
+                <span class="star-icon">⭐</span>
+                <span id="starsCount">0</span>
+            </div>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="progress-section" id="progressSection">
+            <div class="progress-header">
+                <span id="currentRole">Пользователь</span>
+                <span id="nextRole">→ ZAM 1</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="progress-stats">
+                <span id="progressText">0/10 ⭐</span>
+                <span id="progressPercent">0%</span>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="dashboard">🏠 Главная</button>
+            <button class="tab-btn" data-tab="tasks">📋 Задачи</button>
+            <button class="tab-btn" data-tab="reports">📊 Отчеты</button>
+            <button class="tab-btn" data-tab="top">🏆 Топ</button>
+            <button class="tab-btn" data-tab="profile">👤 Профиль</button>
+        </nav>
+
+        <!-- Tab Content -->
+        <main class="content">
+            <!-- Dashboard Tab -->
+            <div class="tab-pane active" id="dashboard">
+                <div class="dashboard-grid">
+                    <div class="stat-card" onclick="switchTab('tasks')">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-value" id="activeTasksCount">0</div>
+                        <div class="stat-label">Активных задач</div>
+                    </div>
+                    <div class="stat-card" onclick="switchTab('reports')">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-value" id="todayReportsCount">0</div>
+                        <div class="stat-label">Отчетов сегодня</div>
+                    </div>
+                    <div class="stat-card" onclick="switchTab('top')">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-value" id="userRank">-</div>
+                        <div class="stat-label">Место в топе</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-value" id="weekGrowth">+0</div>
+                        <div class="stat-label">Рост за неделю</div>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <h3>Быстрые действия</h3>
+                    <div class="action-buttons">
+                        <button class="action-btn primary" onclick="switchTab('reports')">
+                            ➕ Добавить отчет
+                        </button>
+                        <button class="action-btn" onclick="switchTab('tasks')">
+                            ✅ Выполнить задачу
+                        </button>
+                    </div>
+                </div>
+
+                <div class="recent-activity">
+                    <h3>Последняя активность</h3>
+                    <div id="recentHistory" class="activity-list">
+                        <div class="activity-item">Загрузка...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Tab -->
+            <div class="tab-pane" id="tasks">
+                <div class="tasks-header">
+                    <h2>Активные задачи</h2>
+                    <button class="refresh-btn" onclick="loadTasks()">🔄</button>
+                </div>
+                <div id="tasksList" class="tasks-list">
+                    <div class="loading">Загрузка задач...</div>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div class="tab-pane" id="reports">
+                <div class="reports-header">
+                    <h2>Добавить отчет</h2>
+                </div>
+                <div class="report-form">
+                    <div class="form-group">
+                        <label>Дата отчета</label>
+                        <input type="date" id="reportDate" class="date-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Зам</label>
+                        <select id="zamSelect" class="select-input">
+                            <option value="">Выберите зама...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Количество инвайтов</label>
+                        <div class="invites-input-group">
+                            <input type="number" id="invitesCount" min="0" max="1000" value="0" class="number-input">
+                            <div class="quick-invites">
+                                <button onclick="setInvites(5)">5</button>
+                                <button onclick="setInvites(10)">10</button>
+                                <button onclick="setInvites(15)">15</button>
+                                <button onclick="setInvites(20)">20</button>
+                                <button onclick="setInvites(25)">25</button>
+                                <button onclick="setInvites(30)">30</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="submit-btn" onclick="submitReport()">📤 Отправить отчет</button>
+                </div>
+                <div id="reportResult" class="report-result"></div>
+            </div>
+
+            <!-- Top Tab -->
+            <div class="tab-pane" id="top">
+                <div class="top-tabs">
+                    <button class="top-tab-btn active" data-period="overall">Общий</button>
+                    <button class="top-tab-btn" data-period="week">Неделя</button>
+                    <button class="top-tab-btn" data-period="month">Месяц</button>
+                </div>
+                <div id="topList" class="top-list">
+                    <div class="loading">Загрузка топа...</div>
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div class="tab-pane" id="profile">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <span id="profileEmoji">👤</span>
+                    </div>
+                    <div class="profile-info">
+                        <h2 id="profileName">Загрузка...</h2>
+                        <span class="profile-role" id="profileRole">Пользователь</span>
+                    </div>
+                </div>
+                
+                <div class="profile-section">
+                    <h3>Никнейм</h3>
+                    <div class="nickname-editor">
+                        <input type="text" id="nicknameInput" placeholder="Введите никнейм" maxlength="32">
+                        <button onclick="saveNickname()">Сохранить</button>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <h3>Статистика</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Всего звезд</span>
+                            <span class="stat-value" id="profileStars">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Роль</span>
+                            <span class="stat-value" id="profileRoleFull">Пользователь</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Рост за неделю</span>
+                            <span class="stat-value" id="profileWeekGrowth">+0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Рост за месяц</span>
+                            <span class="stat-value" id="profileMonthGrowth">+0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <h3>История операций</h3>
+                    <div id="profileHistory" class="history-list">
+                        <div class="history-item">Загрузка...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
